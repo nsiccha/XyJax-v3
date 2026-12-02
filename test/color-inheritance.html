@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>XyJax color inheritance regression</title>
+<style>
+body { color: rgb(35, 40, 45); background: white; font: 20px sans-serif; margin: 40px; }
+body.dark { color: rgb(225, 230, 235); background: rgb(25, 30, 35); }
+section { margin: 28px 0; }
+</style>
+<button id="theme" onclick="document.body.classList.toggle('dark'); checkDiagramColors()">Toggle theme</button>
+<h1>XyJax color inheritance</h1>
+<section id="default"><h2>Inherited glyphs and arrows</h2>\[\xymatrix{ A \ar[r]^f & B }\]</section>
+<section id="explicit"><h2>Explicit red node, blue arrow, black node</h2>\[\xymatrix{ *[red]{A} \ar@[blue][r]^f & *[black]{B} }\]</section>
+<section id="tex"><h2>Enclosing TeX green</h2>\[\color{green}{\xymatrix{ A \ar[r]^f & B }}\]</section>
+<section id="css" style="color: purple"><h2>Enclosing CSS purple</h2>\[\xymatrix{ A \ar[r]^f & B }\]</section>
+<section id="nested"><h2>Nested TeX red glyph</h2>\[\xymatrix{ {\color{red}A} \ar[r]^f & B }\]</section>
+<section id="black"><h2>Enclosing TeX black</h2>\[\color{black}{\xymatrix{ A \ar[r]^f & B }}\]</section>
+<pre id="result">Loading</pre>
+<script>
+function checkDiagramColors() {
+  const inherited = getComputedStyle(document.body).color;
+  const expected = {
+    default: [inherited],
+    explicit: [inherited, 'rgb(255, 0, 0)', 'rgb(0, 0, 255)', 'rgb(0, 0, 0)'],
+    tex: ['rgb(0, 128, 0)'], css: ['rgb(128, 0, 128)'],
+    nested: [inherited, 'rgb(255, 0, 0)'], black: ['rgb(0, 0, 0)']
+  };
+  const checks = Object.entries(expected).map(([id, colors]) => {
+    const nodes = [...document.querySelectorAll(`#${id} svg path, #${id} svg line, #${id} mjx-c`)];
+    const observed = [...new Set(nodes.flatMap(el => {
+      const s = getComputedStyle(el);
+      return el.matches('mjx-c') ? [s.color] : [s.fill, s.stroke].filter(c => c !== 'none');
+    }))].sort();
+    const wanted = [...new Set(colors)].sort();
+    const glyphs = nodes.filter(el => el.matches('mjx-c, [data-c]')).length;
+    const arrows = nodes.filter(el => el.matches('line, path:not([data-c])')).length;
+    return {id, observed, wanted, glyphs, arrows,
+      pass: glyphs >= 3 && arrows >= 2 && JSON.stringify(observed) === JSON.stringify(wanted)};
+  });
+  window.colorChecks = checks;
+  document.querySelector('#result').textContent = checks.every(c => c.pass) ? 'PASS' : JSON.stringify(checks, null, 2);
+  return checks;
+}
+const output = new URLSearchParams(location.search).get('output') || 'svg';
+window.MathJax = {
+  loader: {load: ['[custom]/xypic.js'], paths: {custom: '../build'}},
+  tex: {packages: {'[+]': ['xypic']}},
+  svg: {fontCache: 'none'},
+  startup: {pageReady() { return MathJax.startup.defaultPageReady().then(() => {
+    window.ready = true;
+    checkDiagramColors();
+  }); }}
+};
+const script = document.createElement('script');
+script.src = `../node_modules/mathjax-full/es5/tex-${output}-full.js`;
+document.head.appendChild(script);
+</script>

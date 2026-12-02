@@ -224,7 +224,7 @@ export function CreateCHTMLWrapper(wrapper, wrappers) {
 		
 					const em2px = xypicGlobalContext.measure.em2px;
 		
-					const color = "black";
+					const color = this.node.attributes.get("mathcolor") || this.node.attributes.get("color") || "currentColor";
 					const svg = Graphics.createSVG(this, H, D, W, t, color, {
 						viewBox: [0, -em2px(H + D), em2px(W), em2px(H + D)].join(" "),
 						role: "img", 
@@ -298,7 +298,7 @@ export function CreateCHTMLWrapper(wrapper, wrappers) {
 
 			const em2px = xypicGlobalContext.measure.em2px;
 
-			const color = "black";
+			const color = this.node.attributes.get("mathcolor") || this.node.attributes.get("color") || "currentColor";
 			const svg = Graphics.createSVG(this, H, D, W, t, color, {
 				viewBox: [0, -em2px(H + D), em2px(W), em2px(H + D)].join(" "),
 				role: "img", 
