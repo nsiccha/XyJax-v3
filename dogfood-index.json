@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "line": {
+    "repo": "nsiccha/XyJax-v3",
+    "ref": "dogfood",
+    "sha": "fcd54518c105bc03946645fe0b974a3c1fac7b92"
+  },
+  "upstream": {
+    "repo": "sonoisa/XyJax-v3",
+    "ref": "main",
+    "sha": "348c68f30760e5019b4f3e2e469a63263e82b2f7"
+  },
+  "prepared_at": "2026-12-05T15:18:11Z",
+  "problems": [
+    {
+      "id": "inherit-diagram-color",
+      "role": "fix",
+      "title": "Diagrams in the surrounding colour",
+      "summary": "The SVG and CommonHTML output wrappers draw every uncoloured diagram glyph and arrow in hardcoded black, so xymatrix diagrams stay black on dark pages and ignore an enclosing \\color or CSS colour while the rest of the equation follows it. The wrappers now use the node's mathcolor or color attribute and otherwise currentColor, so diagrams inherit the surrounding colour and explicit colours such as *[red] and \\ar@[blue] are kept. The committed build/xypic.js is rebuilt from the changed source, and test/color-inheritance.html checks default, explicit, enclosing TeX, enclosing CSS, nested and black colours in both output formats.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "url": "https://github.com/sonoisa/XyJax-v3/issues/13",
+          "relation": "reports"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "fcd54518c105bc03946645fe0b974a3c1fac7b92",
+            "title": "Inherit diagram colors in SVG and CommonHTML output",
+            "original": [
+              "fcd54518c105bc03946645fe0b974a3c1fac7b92"
+            ]
+          }
+        ],
+        "why_together": "One commit: the two-line source change in each output wrapper, the rebuilt build/xypic.js that consumers load, and its browser regression page. Published first as branch fix/inherit-diagram-color, which is the same commit as dogfood."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "348c68f30760e5019b4f3e2e469a63263e82b2f7",
+          "tests": [
+            "npm run build compared with the committed build/xypic.js",
+            "test/color-inheritance.html in headless Chromium (SVG and CommonHTML, light and dark, 1400 and 980 px)"
+          ],
+          "result": "passed",
+          "detail": "Rebuilding build/xypic.js from source with npm ci and npm run build reproduced the committed file exactly, on this commit and, as a control, on upstream main. The fix's regression page passed all 48 checks (6 cases each for SVG and CommonHTML output, light and dark, 1400 and 980 px) with no math or browser errors; with upstream's build served in its place the inherited-colour checks fail, as expected. The package has no test script of its own. Node 26.14.0 with npm 11.21.3, Chromium 158.0.8127.91, Linux. Tested dogfood commit fcd54518c105bc03946645fe0b974a3c1fac7b92."
+        },
+        {
+          "base": "348c68f30760e5019b4f3e2e469a63263e82b2f7",
+          "tests": [
+            "mathxyjax3 test/tex2svg.test.js and tsdown rebuild, with this commit as its bundled XyJaX",
+            "VitePress production build and development transform of a math page with XyJaX diagrams, checked in Chromium"
+          ],
+          "result": "passed",
+          "detail": "nsiccha/mathxyjax3's dogfood 859b7b21 pins this commit as its devDependency and bundles it: its own tests passed 22 of 22 and rebuilding its dist/ reproduced the committed files. A VitePress site with markdown.math and two XyJaX diagrams, installed only from the public GitHub dogfood branches (vitepress 05cbdb79, markdown-it-mathjax3 131f7d80, mathxyjax3 859b7b21) with an empty npm cache, passed in development and production in light and dark mode: diagram glyphs and arrows in the page colour, explicit red, blue and black kept, no math or browser errors. Node 26.14.0 with npm 11.21.3, Chromium 158.0.8127.91, Linux. Tested dogfood commit fcd54518c105bc03946645fe0b974a3c1fac7b92."
+        }
+      ]
+    }
+  ]
+}
