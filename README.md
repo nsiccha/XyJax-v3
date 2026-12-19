@@ -7,6 +7,8 @@
 > This repository is for **MathJax version 3**.
 > For **MathJax version 4**, please use **XyJax-v4**: https://github.com/sonoisa/XyJax-v4
 
+> [!NOTE]
+> If you want to use **TikZ for MathJax**, please use [**TikZJax-v4**](https://github.com/sonoisa/TikZJax-v4).
 
 XyJax is an almost Xy-pic compatible extension for **MathJax version 3**.
 
