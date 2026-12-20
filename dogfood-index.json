@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/XyJax-v3",
     "ref": "dogfood",
-    "sha": "fcd54518c105bc03946645fe0b974a3c1fac7b92"
+    "sha": "e347198b9155a798c9402fac50fec39075d4fe8b"
   },
   "upstream": {
     "repo": "sonoisa/XyJax-v3",
     "ref": "main",
-    "sha": "348c68f30760e5019b4f3e2e469a63263e82b2f7"
+    "sha": "63254687a9d0151cbb2e8ee39c15addb23522af3"
   },
-  "prepared_at": "2026-12-05T15:18:11Z",
+  "prepared_at": "2026-12-20T12:49:58Z",
   "problems": [
     {
       "id": "inherit-diagram-color",
@@ -36,11 +36,20 @@
             ]
           }
         ],
-        "why_together": "One commit: the two-line source change in each output wrapper, the rebuilt build/xypic.js that consumers load, and its browser regression page. Published first as branch fix/inherit-diagram-color, which is the same commit as dogfood."
+        "why_together": "One commit changes both output wrappers, rebuilds build/xypic.js and adds a browser regression page. The upstream README update merges without changing the renderer."
       },
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "63254687a9d0151cbb2e8ee39c15addb23522af3",
+          "tests": [
+            "npm ci and npm run build compared with the committed build/xypic.js",
+            "test/color-inheritance.html in Chromium with the fork and upstream bundles"
+          ],
+          "result": "passed",
+          "detail": "The rebuild matched byte for byte. All 48 colour checks passed across SVG and CommonHTML, light and dark themes, and 1400 and 980 px widths. Substituting the upstream bundle broke inherited colours as expected. Node 26.14.0, npm 11.21.3 and Chromium 158.0.8127.91 on Linux. Tested dogfood commit e347198b9155a798c9402fac50fec39075d4fe8b."
+        },
         {
           "base": "348c68f30760e5019b4f3e2e469a63263e82b2f7",
           "tests": [
